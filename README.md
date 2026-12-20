@@ -23,6 +23,7 @@ Run commands from `aviraj-portfolio/`. Review edits with `git status --short` an
 
 ## Run on your computer
 
+
 From the project directory, run `npm start` and open <http://127.0.0.1:53791/>. Stop with Ctrl+C. Use `npm start -- --owner` to see the local test inbox at <http://127.0.0.1:53791/inbox>. The local server only listens on loopback. The owner flag simulates the owner for everyone who can reach that local server. Do not forward it or expose it to a network.
 
 Run `npm test` to rebuild and exercise the API against temporary databases. Restart the local server after edits to rebuild the site. The preview uses `.local/portfolio.sqlite`. This database and the hosted inbox are separate.
