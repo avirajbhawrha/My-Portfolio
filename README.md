@@ -50,6 +50,7 @@ The homepage terminal runs built-in views only. Type `help` or choose a shortcut
 
 The contact form stores a name, reply address, message, and submission time. It does not send an email or notification. Open the Inbox link in the footer when signed in as the owner and choose a sender’s email to reply using your email app. Messages persist until removed from the database. The separate direct email link opens the visitor’s mail app.
 
+
 | Route | Purpose |
 | --- | --- |
 | GET /api/projects | Curated entries plus public GitHub additions, source and last refresh time |
