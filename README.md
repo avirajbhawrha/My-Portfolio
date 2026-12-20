@@ -34,6 +34,7 @@ The 2.8-second Terminal + Aurora intro plays each time the homepage loads at the
 
 ## Résumé
 
+
 The Résumé navigation link opens the original PDF in a new tab. About also offers a download. Replace `frontend/assets/Aviraj-Bhawrha-Resume.pdf` with your latest PDF and update the page count in `frontend/index.html` when needed. Rebuild and redeploy after changes. Everyone who has portfolio access can also open the PDF, including the contact details printed on it.
 
 ## Projects
