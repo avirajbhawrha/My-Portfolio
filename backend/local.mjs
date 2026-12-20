@@ -2,7 +2,7 @@ import {createServer} from "node:http";
 import {Readable} from "node:stream";
 import {mkdirSync} from "node:fs";
 import worker from "../dist/server/index.js";
-import {openDatabase} from "./sqlite.mjs";
+import {openDatabase} from "./db/sqlite.mjs";
 
 const port = Number(process.env.PORT || 53791);
 const host = "127.0.0.1:"+port;

@@ -4,7 +4,7 @@ import {readFileSync,readdirSync} from "node:fs";
 export function openDatabase(path = ":memory:") {
   const conn = new DatabaseSync(path);
   conn.exec("CREATE TABLE IF NOT EXISTS local_migrations(filename TEXT PRIMARY KEY)");
-  const folder = new URL("../drizzle/",import.meta.url);
+  const folder = new URL("./migrations/",import.meta.url);
   for (const file of readdirSync(folder).filter(s=>s.endsWith(".sql")).sort()) {
     if (conn.prepare("SELECT filename FROM local_migrations WHERE filename=?").get(file)) continue;
     conn.exec("BEGIN");

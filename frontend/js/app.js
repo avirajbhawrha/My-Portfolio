@@ -241,6 +241,87 @@ $("#prompt").addEventListener("submit",event=>{
 });
 showCommand("projects");
 
+// Measure the populated terminal once, then move the same window into its place.
+function startIntro() {
+  if (root.dataset.intro !== "pending") return;
+  // Links opened in a background tab should play when the visitor switches to it.
+  if (document.hidden) {
+    document.addEventListener("visibilitychange", startIntro, {once:true});
+    return;
+  }
+  if (motionOff.matches || scrollY || (location.hash && location.hash !== "#home")) {
+    root.dataset.intro = "done";
+    return;
+  }
+  const dock = $(".console");
+  const screen = $(".screen");
+  const log = $(".boot-log");
+  const canvas = $("#terrain");
+  const destination = screen.getBoundingClientRect();
+  const width = log.offsetWidth + 2;
+  const height = log.offsetHeight + $(".screen-head").offsetHeight + 2;
+  const dx = (root.clientWidth - width) / 2 - destination.left;
+  const dy = (root.clientHeight - height) / 2 - destination.top;
+  const animations = [];
+  const controller = new AbortController();
+  const options = {signal:controller.signal};
+  const timeout = setTimeout(finish, 3200);
+  function finish() {
+    controller.abort();
+    clearTimeout(timeout);
+    animations.forEach(animation => animation.cancel());
+    dock.style.removeProperty("height");
+    root.dataset.intro = "done";
+  }
+  function animate(element, frames, delay, duration, extra = {}) {
+    const animation = element.animate(frames, {
+      delay, duration, fill:"both", easing:"ease-in-out", ...extra
+    });
+    animations.push(animation);
+    return animation;
+  }
+  function reveal(element, delay, duration, distance = 12) {
+    return animate(element, [{opacity:0, translate:"0 "+distance+"px"}, {opacity:1, translate:"0 0"}],
+      delay, duration, {easing:"cubic-bezier(.2,.75,.25,1)"});
+  }
+
+  for (const event of ["click","keydown","scroll","resize","pagehide","hashchange"]) {
+    window.addEventListener(event, finish, options);
+  }
+  motionOff.addEventListener("change", finish, options);
+  document.addEventListener("visibilitychange", finish, options);
+  dock.style.height = destination.height+"px";
+  root.dataset.intro = "playing";
+
+  reveal(screen, 0, 260, 10);
+  const command = $(".boot-command span:last-child");
+  animate(command, [{width:"0px"}, {width:command.offsetWidth+"px"}], 70, 470,
+    {easing:"steps("+command.textContent.length+")"});
+  document.querySelectorAll(".boot-step").forEach((line,i)=>{
+    reveal(line, 450+i*235, 270, 6);
+    animate(line.querySelector("svg"), [{opacity:0, scale:.5}, {opacity:1, scale:1}], 600+i*235, 245);
+  });
+  reveal($(".boot-welcome"), 1220, 270, 6);
+
+  // The landscape uses this animation's progress to time the lights and shoreline.
+  animate(canvas, [{opacity:0},{opacity:1,offset:.53},{opacity:1}], 590, 1860,
+    {id:"aurora-rise", easing:"linear"});
+  animate($("#skip-intro"), [{opacity:1,visibility:"visible"},{opacity:0,visibility:"hidden"}], 1770, 330);
+  animate(log, [{opacity:1},{opacity:0,translate:"0 -13px"}], 1700, 275);
+  animate(screen, [
+    {width:width+"px", height:height+"px", transform:"translate("+dx+"px,"+dy+"px)"},
+    {width:"100%", height:"100%", transform:"none"}
+  ], 1670, 780);
+  reveal($("header"), 1690, 650, -11);
+  reveal($(".screen-body"), 1930, 480);
+  reveal($(".shortcuts"), 2240, 330, 6);
+  document.querySelectorAll(".intro > *").forEach((row,i)=>reveal(row, 2080+i*55, 480, 17));
+  reveal($(".counter"), 2280, 390, -11);
+  reveal($(".current-view"), 2380, 340, -11);
+  reveal($(".hint"), 2480, 320).onfinish = finish;
+}
+if (root.dataset.intro === "pending") document.fonts.ready.then(startIntro);
+
 // On disk the standalone version keeps the curated list and direct email link.
 if (document.body.dataset.server === "true") {
   const contact = $("#contact-dialog");

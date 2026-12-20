@@ -7,6 +7,7 @@
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const {sin,cos,PI,abs,round,min,max,floor} = Math;
   const clamp = v=>min(1,max(0,v));
+  const smooth = p=>p*p*(3-2*p);
   const layer = () => document.createElement("canvas");
   const sky = layer(), land = layer(), shore = layer(), lights = layer();
   let w,h,water,dark,mobile,seed,stars,time=0,frame,last=0,visible=true,offset=0,target=0;
@@ -52,7 +53,7 @@
   }
 
   // Each curtain is built from soft, overlapping shafts of varying height.
-  function aurora(){
+  function aurora(reveal,skyHeight){
     const c=lights.getContext("2d");
     const W=lights.width,H=lights.height;
     c.clearRect(0,0,W,H);
@@ -83,9 +84,17 @@
       c.resetTransform();
     }
     c.globalAlpha=1;
+    // Sweep the light across the sky on the small glow layer, before compositing it.
+    if(reveal<1){
+      const edge=1.7*W*reveal;
+      const mask=c.createLinearGradient(edge-.7*W,H*.17,edge,0);
+      mask.addColorStop(0,"#fff");mask.addColorStop(1,"#fff0");
+      c.globalCompositeOperation="destination-in";
+      c.fillStyle=mask;c.fillRect(0,0,W,H);
+    }
     ctx.globalCompositeOperation=dark?"lighter":"source-over";
     ctx.globalAlpha=dark ? .68:.19;
-    ctx.drawImage(lights,0,0,w,h);
+    ctx.drawImage(lights,0,0,w,skyHeight);
     ctx.globalAlpha=1;
     ctx.globalCompositeOperation="source-over";
   }
@@ -217,8 +226,18 @@
     ctx.fillRect(0,water,w,h-water);
   }
   function draw(){
+    // Use the terminal sequence's clock so a skip also finishes the landscape.
+    const rise=document.documentElement.dataset.intro==="playing"
+      ? canvas.getAnimations().find(a=>a.id==="aurora-rise") : null;
+    const progress=rise?.effect.getComputedTiming().progress ?? 1;
+    // Fit the shoreline to the opening viewport, then ease it down into the full hero.
+    // Leave the stars and moon at their natural aspect ratio throughout.
+    const dock=smooth(clamp((progress-.58)/.42));
+    const initialScale=rise ? min(1,innerHeight/canvas.clientHeight) : 1;
+    const scale=initialScale+(1-initialScale)*dock;
+    const lift=(1-smooth(clamp((progress-.15)/.58)))*h;
     ctx.drawImage(sky,0,0);
-    aurora();
+    aurora(clamp((progress-.03)/.68),h*scale);
     ctx.fillStyle="#defffa";
     for(const star of stars){
       ctx.globalAlpha=.45+.4*sin(star.phase+time*1.5);
@@ -227,9 +246,20 @@
       ctx.fillRect(star.x,star.y-s,1,2*s);
     }
     ctx.globalAlpha=1;
+    ctx.save();
+    ctx.scale(1,scale);
+    ctx.translate(0,lift*.074);
     ctx.drawImage(land,0,0);
     lake();
-    ctx.drawImage(shore,0,0);
+    ctx.translate(0,-lift*.074);
+    ctx.drawImage(shore,0,lift*.21);
+    if(lift>0){
+      const tint=dark?"#020910":"#d8f4f3";
+      ctx.fillStyle=gradient(ctx,h*.39,h,[[0,tint+"00"],[1,tint]]);
+      ctx.globalAlpha=lift/h;
+      ctx.fillRect(0,0,w,h);
+    }
+    ctx.restore();
   }
   function fit(){
     if(!canvas.clientWidth || !canvas.clientHeight)return;

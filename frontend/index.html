@@ -7,11 +7,28 @@
   <title>Aviraj Bhawrha — Data Analyst</title>
   <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
   <link rel="preload" href="assets/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
-  <script>try { if (localStorage.getItem("aviraj-theme") === "light") document.documentElement.dataset.theme = "light" } catch {}</script>
-  <link rel="stylesheet" href="styles.css">
-  <script src="projects.js" defer></script>
-  <script src="app.js" defer></script>
-  <script src="landscape.js" defer></script>
+  <script>
+    (() => {
+      const page = document.documentElement;
+      try {
+        if (localStorage.getItem("aviraj-theme") === "light") page.dataset.theme = "light";
+      } catch {}
+      if ((!location.hash || location.hash === "#home") && page.animate &&
+          matchMedia("(prefers-reduced-motion: no-preference)").matches) {
+        page.dataset.intro = "pending";
+        // Keep the homepage accessible even if the deferred scripts fail to load.
+        const startFallback = () => setTimeout(() => {
+          if (page.dataset.intro === "pending") page.dataset.intro = "done";
+        }, 3000);
+        if (document.hidden) document.addEventListener("visibilitychange", startFallback, {once:true});
+        else startFallback();
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="js/projects.js" defer></script>
+  <script src="js/app.js" defer></script>
+  <script src="js/landscape.js" defer></script>
 </head>
 <body id="home">
   <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -27,6 +44,7 @@
     <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
     <symbol id="bars" viewBox="0 0 24 24"><path stroke-width="3.3" d="M4 19v-6m5.4 6V6m5.2 13V9.5M20 19V3"/></symbol>
   </svg>
+  <button id="skip-intro" type="button"><span>Skip intro <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m5 5 7 7-7 7m12-14v14"/></svg></span></button>
   <a class="skip" href="#projects">Skip to projects</a>
   <header>
     <div class="wrap topbar">
@@ -42,7 +60,7 @@
         <a href="https://www.linkedin.com/in/avirajbhawrha/" target="_blank" rel="noopener" aria-label="LinkedIn profile"><svg><use href="#linkedin"/></svg></a>
         <span class="rule"></span>
         <button id="theme" aria-label="Switch to dark mode"><svg><use href="#moon"/></svg></button>
-        <a class="nav-resume button primary" href="Aviraj-Bhawrha-Resume.pdf" target="_blank" rel="noopener" type="application/pdf" title="View résumé (PDF, opens in a new tab)">Résumé</a>
+        <a class="nav-resume button primary" href="assets/Aviraj-Bhawrha-Resume.pdf" target="_blank" rel="noopener" type="application/pdf" title="View résumé (PDF, opens in a new tab)">Résumé</a>
         <button id="toggle" aria-label="Open navigation" aria-controls="nav" aria-expanded="false"><svg><use href="#menu-icon"/></svg></button>
       </div>
     </div>
@@ -74,6 +92,13 @@
           </div>
           <div class="screen">
             <div class="screen-head"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>~/aviraj/portfolio</div>
+            <div class="boot-log" aria-hidden="true">
+              <div class="boot-command"><span class="dollar">$</span> <span>./portfolio</span></div>
+              <div class="boot-step"><svg><use href="#check"/></svg>Loading datasets</div>
+              <div class="boot-step"><svg><use href="#check"/></svg>Connecting to database</div>
+              <div class="boot-step"><svg><use href="#check"/></svg>Rendering insights</div>
+              <div class="boot-welcome">Welcome to Aviraj’s portfolio.</div>
+            </div>
             <div class="screen-body">
               <div class="identity"><div><span class="dollar">$</span> whoami</div><p>Aviraj Bhawrha <span>·</span> Data Analyst</p></div>
               <div class="console-output" role="status" aria-live="polite" aria-atomic="true">
@@ -120,8 +145,8 @@
         <section class="resume" aria-labelledby="resume-title">
           <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Z"/><path d="M13 2v7h7M8 13h8m-8 4h6"/></svg>
           <div><h3 id="resume-title">Résumé</h3><span>PDF · 1 page</span></div>
-          <a class="view-resume" href="Aviraj-Bhawrha-Resume.pdf" target="_blank" rel="noopener" type="application/pdf" aria-label="View résumé PDF in a new tab">View</a>
-          <a class="button primary" href="Aviraj-Bhawrha-Resume.pdf?download=1" download="Aviraj-Bhawrha-Resume.pdf" aria-label="Download résumé PDF">Download</a>
+          <a class="view-resume" href="assets/Aviraj-Bhawrha-Resume.pdf" target="_blank" rel="noopener" type="application/pdf" aria-label="View résumé PDF in a new tab">View</a>
+          <a class="button primary" href="assets/Aviraj-Bhawrha-Resume.pdf?download=1" download="Aviraj-Bhawrha-Resume.pdf" aria-label="Download résumé PDF">Download</a>
         </section>
       </div>
       <div>

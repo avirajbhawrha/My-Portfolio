@@ -1,7 +1,7 @@
-@font-face{font-family:"DM Sans";src:url("assets/dm-sans.woff2") format("woff2");font-weight:100 1000;font-display:swap}
+@font-face{font-family:"DM Sans";src:url("../assets/dm-sans.woff2") format("woff2");font-weight:100 1000;font-display:swap}
 :root {
   --bg:#f0faf8; --surface:#fff; --fg:#062d35; --muted:#345965; --copy:#193e47; --subtle:#d9efed;
-  --line:#b1d6d3; --accent:#00e5a0; --ink:#006e56; --cyan:#006879; --pale:#c8f7e9;
+  --line:#b1d6d3; --accent:#00e5a0; --ink:#006e56; --cyan:#006879; --pale:#c8f7e9; --contact-bg:#e1edff;
   --nav:#effaf8f2; --glass:#f2fffcdb; --soft:#f9ffffad; --btn-border:#83bdbb;
   --shadow:#073b421f; --mint:#006b53; --raised:#dcf6f1; --console:#fffffff5; --console-bottom:#e3f7f5eb;
   --mono:Consolas,"Liberation Mono",monospace; --nav-h:82px;
@@ -10,7 +10,7 @@
 }
 :root[data-theme=dark] {
   --bg:#050f14; --surface:#0c2028; --fg:#f1f5f9; --muted:#b4ccd0; --copy:#dcf0f0;
-  --line:#24454b; --accent:#00e5a0; --ink:#41f7bd; --cyan:#22d3ee; --pale:#0a403c;
+  --line:#24454b; --accent:#00e5a0; --ink:#41f7bd; --cyan:#22d3ee; --pale:#0a403c; --contact-bg:#102543;
   --nav:#050f14ed; --glass:#0b2129da; --soft:#10323c9c; --btn-border:#397272;
   --shadow:#00090e66; --mint:#55f6c7; --raised:#11383d; --console:#0c2028f5; --console-bottom:#071920e8;
   color-scheme:dark;
@@ -97,8 +97,12 @@ h3 {font-size:clamp(1.28rem,1.9vw,1.72rem);letter-spacing:-.045em;font-weight:73
 .skills div {padding:.85rem 0;border-bottom:1px solid var(--line);display:flex;gap:1rem}
 .skills dt {font-weight:690;min-width:7rem}
 .skills dd,footer {color:var(--muted)}
-#contact {background:linear-gradient(126deg,var(--subtle),var(--pale));text-align:center;padding:5rem 0}
+#contact {
+  --btn-border:color-mix(in srgb,var(--muted) 70%,var(--contact-bg));
+  background:var(--contact-bg);text-align:center;padding:5rem 0
+}
 #contact h2 {font-size:clamp(3rem,5.5vw,5.4rem)}
+#contact p {color:var(--copy)}
 #contact .actions {justify-content:center}
 footer {gap:1.6rem;padding:2.2rem 0;font-size:.94rem}
 footer span {margin-right:auto}
@@ -198,13 +202,14 @@ button:disabled {opacity:.65;cursor:progress}
  .close-form {top:1rem}
 }
 
-.resume {display:flex;flex-wrap:wrap;align-items:center;gap:1rem;margin-top:1.45rem;border-radius:1rem;background:var(--subtle);padding:1rem 1.15rem}
+.resume {display:flex;flex-wrap:wrap;align-items:center;gap:1rem;margin-top:1.45rem;border-radius:1rem;background:var(--raised);box-shadow:inset 0 0 0 1px var(--btn-border);padding:1rem 1.15rem}
 .resume > svg {width:1.8rem;height:1.8rem;color:var(--ink);stroke-width:1.65}
 .resume div {margin-right:auto}
 .resume h3 {font-size:1.1rem;letter-spacing:-.03em}
-.resume span {color:var(--muted);font-size:.875rem}
+.resume span {color:var(--copy);font-size:.875rem}
 .resume .button,.view-resume {font-size:.94rem;height:2.75rem;display:flex;align-items:center;font-weight:650}
 .resume .button {padding-inline:1.05rem;border-radius:.72rem}
+[data-theme=light] :is(.resume,#contact) .primary {border:1px solid var(--ink)}
 .view-resume {color:var(--ink);padding-inline:.25rem}
 .view-resume:hover {text-decoration:underline;text-underline-offset:.22em}
 @media(max-width:470px),(min-width:801px) and (max-width:1000px) {
@@ -368,7 +373,7 @@ button.console-line:hover span:first-child,button.console-line:focus-visible spa
 @keyframes entrance {from {opacity:0;translate:0 15px}to{opacity:1;translate:0 0}}
 @keyframes floating {0%,100%{translate:0 0}50%{translate:0 -3px}}
 @media(prefers-reduced-motion:no-preference) {
-  .intro > *,.screen {animation:entrance .55s cubic-bezier(.2,.75,.25,1) backwards}
+  :where(html:not([data-intro])) :is(.intro > *,.screen) {animation:entrance .55s cubic-bezier(.2,.75,.25,1) backwards}
   .intro h1 {animation-delay:60ms}
   .intro .lead,.screen {animation-delay:120ms}
   .intro .actions,.intro .location {animation-delay:180ms}
@@ -379,6 +384,42 @@ button.console-line:hover span:first-child,button.console-line:focus-visible spa
 @media(prefers-reduced-motion:reduce) {
   .button:hover,.brand:hover img,.networks a:hover svg,.button:hover svg,.resume:hover > svg,#theme:hover svg {transform:none}
 }
+
+/* The boot log uses the live terminal's frame without changing the page layout. */
+#skip-intro,.boot-log {display:none}
+:is([data-intro=pending],[data-intro=playing]) .hero {overflow:clip}
+:is([data-intro=pending],[data-intro=playing]) .scene {background:radial-gradient(ellipse at 50% 47%,#07333b,#020910 78%)}
+[data-theme=light]:is([data-intro=pending],[data-intro=playing]) .scene {background:radial-gradient(ellipse at 50% 47%,#fbfffc,#d8f4f3 78%)}
+[data-intro=pending] :is(header,.hero-content,#terrain),[data-intro=pending] .scene:after {opacity:0}
+[data-intro=playing] .scene:after {animation:readability .8s 1.45s backwards}
+@keyframes readability {from {opacity:0}}
+[data-intro=playing] .screen {position:absolute;inset:0;width:100%;height:100%}
+[data-intro=playing] #skip-intro {
+  display:flex;align-items:flex-end;justify-content:flex-end;position:fixed;inset:0;z-index:50;width:100%;height:100%;
+  padding:0 max(4vw,1rem) max(1rem,env(safe-area-inset-bottom));touch-action:manipulation
+}
+#skip-intro span {
+  display:flex;align-items:center;gap:.5rem;padding:.5rem .88rem;background:var(--glass);border:1px solid var(--btn-border);
+  border-radius:.7rem;color:var(--fg);font-size:.88rem;font-weight:600
+}
+#skip-intro svg {width:1rem;height:1rem;color:var(--mint)}
+#skip-intro span:hover {border-color:var(--mint)}
+:is([data-intro=pending],[data-intro=playing]) .boot-log {
+  position:absolute;display:grid;justify-content:center;width:min(92vw,clamp(25rem,50.2vw,42.5rem));
+  padding:1.25em 0;color:var(--copy);white-space:nowrap;
+  font:500 clamp(.78rem,max(1.68vw,min(3.8vw,1.06rem)),1.25rem)/1.42 var(--mono)
+}
+[data-intro=playing] .boot-log {width:100%}
+.boot-command {margin-bottom:.8em;color:var(--fg);font-weight:600}
+.boot-command span:last-child {display:inline-block;vertical-align:bottom;overflow:hidden}
+.boot-command:after,.boot-welcome:after {content:"";display:inline-block;width:.58em;height:1.06em;background:var(--mint);vertical-align:-.16em}
+.boot-command:after {visibility:hidden}
+[data-intro=playing] .boot-command:after {animation:boot-cursor .65s}
+@keyframes boot-cursor {from,to {visibility:visible}}
+.boot-step {display:flex;align-items:center;gap:.82em;line-height:1.85}
+.boot-step svg {color:var(--mint);width:1.1em;height:1.1em;stroke-width:2.65;filter:drop-shadow(0 0 5px #00e5a055)}
+.boot-welcome {margin-top:.88em;letter-spacing:-.03em;color:var(--mint);font-weight:600}
+.boot-welcome:after {margin-left:.4em}
 
 /* Terminal status and per-command previews */
 .current-view {top:-2rem;right:1.1rem;pointer-events:none;gap:.5rem}

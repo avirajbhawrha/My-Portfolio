@@ -1,4 +1,0 @@
-# Summarize the change in one line.
-
-# Why was the change needed?
-# How did you verify it?

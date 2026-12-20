@@ -1,4 +1,6 @@
 .local/
+.wrangler/
+.dev.vars*
 /dist/
 node_modules/
 .env*
