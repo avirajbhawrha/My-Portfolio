@@ -1,4 +1,4 @@
-# Aviraj Bhawrha’s portfolio
+# Aviraj Bhawrha’s Portfolio
 
 The portfolio runs on Cloudflare Workers with D1. A separate Sites deployment uses its own D1 database. The same handler runs locally with SQLite. Node.js 24 or later is sufficient for local development. Publishing to Cloudflare uses the project’s Wrangler dependency.
 
