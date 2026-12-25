@@ -43,6 +43,39 @@ test("homepage assets resolve on disk and through the deployed Worker",async t=>
     assert.equal(response.status,200,link);
   }
 });
+test("LinkedIn can read the initial HTML and fetch the public preview without signing in",async ()=>{
+  const url="https://aviraj-portfolio.avirajj-portfolio.workers.dev/";
+  const title="Aviraj Bhawrha — Data Analyst Portfolio";
+  const crawl=(url,method="GET")=>cloudflare.fetch(new Request(url,{
+    method,headers:{"User-Agent":"LinkedInBot/1.0"}
+  }),{},{});
+  const home=await crawl(url);
+  assert.equal(home.status,200);
+  const head=(await home.text()).split("<script",1)[0];
+  assert.ok(head.includes(`<title>${title}</title>`));
+  assert.ok(head.includes(`<link rel="canonical" href="${url}">`));
+  const meta=Object.fromEntries(Array.from(head.matchAll(/<meta (?:property|name)="([^"]+)" content="([^"]+)"/g),
+    ([,key,value])=>[key,value]));
+  assert.equal(meta["og:title"],title);
+  assert.equal(meta["og:url"],url);
+  assert.equal(meta["og:type"],"website");
+  assert.ok(meta.description);
+  assert.equal(meta["og:description"],meta.description);
+  assert.equal(meta["og:image"],url+"assets/portfolio-preview.jpg");
+  assert.equal(meta["og:image:type"],"image/jpeg");
+  assert.equal(meta["og:image:width"],"1200");
+  assert.equal(meta["og:image:height"],"627");
+  assert.ok(meta["og:image:alt"]);
+  const original=readFileSync(new URL("../../frontend/assets/portfolio-preview.jpg",import.meta.url));
+  for(const method of ["HEAD","GET"]) {
+    const image=await crawl(meta["og:image"],method);
+    assert.equal(image.status,200);
+    assert.equal(image.headers.get("content-type"),"image/jpeg");
+    assert.match(image.headers.get("cache-control"),/public/);
+    if(method==="HEAD") assert.equal(image.body,null);
+    else assert.deepEqual(Buffer.from(await image.arrayBuffer()),original);
+  }
+});
 test("only the signed-in owner can read messages",async t=>{
   const {request,submit}=setup(t);
   const delivery = await submit({});

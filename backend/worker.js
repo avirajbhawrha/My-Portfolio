@@ -161,7 +161,8 @@ function asset(path, method, owner, download = false) {
     ...(file.mime === "application/pdf" ? {
       "content-disposition": (download ? "attachment" : "inline") + '; filename="Aviraj-Bhawrha-Resume.pdf"'
     } : {}),
-    "cache-control":page ? "private, no-store" : "private, max-age=0, must-revalidate"
+    "cache-control":path === "/assets/portfolio-preview.jpg" ? "public, max-age=86400" :
+      page ? "private, no-store" : "private, max-age=0, must-revalidate"
   }});
 }
 

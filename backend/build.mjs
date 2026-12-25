@@ -14,15 +14,16 @@ const routes = {
   "/assets/dm-sans.woff2": "assets/dm-sans.woff2",
   "/assets/dm-sans-license.txt": "assets/dm-sans-license.txt",
   "/assets/mark.svg": "assets/mark.svg",
+  "/assets/portfolio-preview.jpg": "assets/portfolio-preview.jpg",
   "/inbox": "inbox/index.html",
   "/inbox.js": "inbox/inbox.js"
 };
 const types = {html:"text/html",js:"text/javascript",css:"text/css",svg:"image/svg+xml",
-  pdf:"application/pdf",woff2:"font/woff2",txt:"text/plain"};
+  pdf:"application/pdf",woff2:"font/woff2",jpg:"image/jpeg",txt:"text/plain"};
 const assets={};
 function add(route,path) {
   const ext=path.split(".").pop();
-  const binary = ext === "woff2" || ext === "pdf";
+  const binary = ext === "woff2" || ext === "pdf" || ext === "jpg";
   const data=readFileSync(path,binary?"base64":"utf8");
   assets[route]={binary,data,mime:types[ext]+(binary?"":"; charset=utf-8")};
 }
